@@ -5,9 +5,9 @@ variable "project" {
 }
 
 variable "region" {
-  description = "Região da VPC, do banco e do cluster"
+  description = "Região da VPC, do banco e do cluster (precisa oferecer o nó do cluster)"
   type        = string
-  default     = "nyc3"
+  default     = "nyc1"
 }
 
 variable "vpc_ip_range" {
@@ -37,7 +37,7 @@ variable "kubernetes_node_count" {
 variable "mysql_version" {
   description = "Versão do MySQL aceita pela API da DigitalOcean"
   type        = string
-  default     = "8"
+  default     = "8.4"
 }
 
 variable "database_size" {
