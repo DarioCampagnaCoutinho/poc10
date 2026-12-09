@@ -106,7 +106,7 @@ Também dá para rodar manualmente em *Actions → deploy → Run workflow*.
 
 2. **Porta do banco:** confira se `terraform output database_port` é `25060`, o valor em `k8s/configmap.yaml`.
 
-3. **Imagem pública:** depois da primeira execução, o deploy falha com `ImagePullBackOff`, porque o pacote nasce privado no GitHub. Em *seu perfil → Packages → poc10 → Package settings → Change visibility*, deixe-o público e rode a pipeline de novo. O código já é público, então a imagem não expõe nada novo.
+3. **Imagem:** o pacote `poc10` no GitHub precisa ser público para o cluster baixá-lo. No primeiro deploy, ele herdou a visibilidade do repositório. Se o deploy falhar com `ImagePullBackOff`, confira em *seu perfil → Packages → poc10 → Package settings*.
 
 Trocar um secret no GitHub só vale no cluster depois de rodar a pipeline de novo.
 

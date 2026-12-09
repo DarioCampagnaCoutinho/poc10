@@ -1,20 +1,35 @@
-Instalar libs fastapi e docker e mysql
-Vamos criar uma api com fastapi, essa api deve gerenciar tarefas.
-Essa api terá dois models, users e tasks.
-No model users, terá id, name, email e password, com métodos login, logout, register, me.
-No model tasks, terá id, title, description, data, data_update.
-Use jwt para autenticação.
+ESPECIFICAÇÃO DO PROJETO POC10
 
 =========================================================================================================================
-
-Agora vamos criar a infraestrutura, usando iac, terraform, para facilitar a manutenção.
-Pode criar 3 recursos na digital ocean, database, storage object(s3) e kubernetes(doks).
-Sobre o database vai ser um mysql, de entrada, o com menor custo.
-Já o storage object(s3) salvará o estado do terraform.
-O kubernetes(doks) é o de menor custo, pois é de teste, sem HA.
-Cria uma pasta com nome terraform, ai divida por módulos.
-
+1. API
 =========================================================================================================================
 
-Vamos criar o k8s, os manifestos, com namespace, deployment, service, e o que precisar, confgmap.
-Cria a pipeline de deploy no github action
+Criar uma API com FastAPI para gerenciar tarefas, usando Docker e MySQL.
+
+Models:
+- users: id, name, email e password.
+  Métodos: register, login, logout e me.
+- tasks: id, title, description, data e data_update.
+
+Autenticação: JWT.
+
+=========================================================================================================================
+2. Infraestrutura
+=========================================================================================================================
+
+Criar a infraestrutura como código (IaC) com Terraform, para facilitar a manutenção.
+
+Recursos na DigitalOcean:
+- Database: MySQL gerenciado, no plano de entrada, o de menor custo.
+- Object Storage (Spaces, compatível com S3): guarda o estado (state) do Terraform.
+- Kubernetes (DOKS): o de menor custo, por ser um ambiente de teste, sem alta disponibilidade (HA).
+
+Organização: criar uma pasta chamada terraform, dividida em módulos.
+
+=========================================================================================================================
+3. Kubernetes e deploy
+=========================================================================================================================
+
+Criar os manifestos do Kubernetes: namespace, deployment, service, configmap e o que mais for necessário.
+
+Criar a pipeline de deploy no GitHub Actions.
