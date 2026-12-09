@@ -1,0 +1,6 @@
+Instalar libs fastapi e docker e mysql
+Vamos criar uma api com fastapi, essa api deve gerenciar tarefas.
+Essa api terá dois models, users e tasks.
+No model users, terá id, name, email e password, com métodos login, logout, register, me.
+No model tasks, terá id, title, description, data, data_update.
+Use jwt para autenticação.
