@@ -16,6 +16,10 @@ def client():
         yield c
 
 
+def test_health(client):
+    assert client.get("/health").json() == {"status": "ok"}
+
+
 def new_user(client):
     email = f"{uuid4().hex}@example.com"
     r = client.post(

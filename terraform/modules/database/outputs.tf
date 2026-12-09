@@ -34,3 +34,7 @@ output "firewall_rules" {
 output "vpc_id" {
   value = digitalocean_database_cluster.this.private_network_uuid
 }
+
+output "ca_certificate" {
+  value = data.digitalocean_database_ca.this.certificate
+}

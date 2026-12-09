@@ -13,3 +13,8 @@ Sobre o database vai ser um mysql, de entrada, o com menor custo.
 Já o storage object(s3) salvará o estado do terraform.
 O kubernetes(doks) é o de menor custo, pois é de teste, sem HA.
 Cria uma pasta com nome terraform, ai divida por módulos.
+
+=========================================================================================================================
+
+Vamos criar o k8s, os manifestos, com namespace, deployment, service, e o que precisar, confgmap.
+Cria a pipeline de deploy no github action

@@ -1,0 +1,17 @@
+# Os secrets tasks-api e tasks-api-mysql-ca são criados pela pipeline.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: poc10
+labels:
+  - pairs:
+      app.kubernetes.io/name: tasks-api
+      app.kubernetes.io/part-of: poc10
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+images:
+  - name: tasks-api
+    newName: ghcr.io/dariocampagnacoutinho/poc10
+    newTag: latest # a pipeline troca pelo SHA do commit

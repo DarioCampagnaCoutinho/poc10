@@ -28,3 +28,8 @@ output "database_password" {
   value     = module.database.password
   sensitive = true
 }
+
+output "database_ca_certificate" {
+  description = "CA para a conexão TLS com o MySQL"
+  value       = module.database.ca_certificate
+}

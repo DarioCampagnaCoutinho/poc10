@@ -15,3 +15,8 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="API de Tarefas", lifespan=lifespan)
 app.include_router(users.router)
 app.include_router(tasks.router)
+
+
+@app.get("/health", include_in_schema=False)
+def health() -> dict[str, str]:
+    return {"status": "ok"}

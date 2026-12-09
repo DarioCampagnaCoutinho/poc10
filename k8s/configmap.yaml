@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tasks-api
+data:
+  MYSQL_PORT: "25060" # porta do MySQL gerenciado da DigitalOcean
+  MYSQL_DATABASE: tasks
+  MYSQL_USER: tasks
+  MYSQL_SSL_CA: /etc/mysql-ca/ca.pem
+  MYSQL_SSL_VERIFY_IDENTITY: "true"
+  JWT_EXPIRE_MINUTES: "60"

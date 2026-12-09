@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     mysql_database: str = "tasks"
     mysql_user: str = "tasks"
     mysql_password: str
+    # Caminho do certificado da CA; quando definido, a conexão usa TLS.
+    mysql_ssl_ca: str | None = None
+    mysql_ssl_verify_identity: bool = True
 
     jwt_secret: str = Field(min_length=32)
     jwt_algorithm: str = "HS256"
@@ -27,6 +30,16 @@ class Settings(BaseSettings):
             database=self.mysql_database,
             query={"charset": "utf8mb4"},
         )
+
+    @property
+    def database_connect_args(self) -> dict:
+        if not self.mysql_ssl_ca:
+            return {}
+        return {
+            "ssl_ca": self.mysql_ssl_ca,
+            "ssl_verify_cert": True,
+            "ssl_verify_identity": self.mysql_ssl_verify_identity,
+        }
 
 
 settings = Settings()

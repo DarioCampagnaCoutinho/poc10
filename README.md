@@ -80,6 +80,45 @@ curl -X POST http://localhost:8010/tasks \
 curl http://localhost:8010/tasks -H "Authorization: Bearer $TOKEN"
 ```
 
+## Deploy no Kubernetes
+
+A infraestrutura fica em [`terraform/`](terraform/README.md). Os manifests ficam em `k8s/` (namespace, ConfigMap, Deployment e Service) e são aplicados pela pipeline [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). A cada push na `main` que muda a aplicação ou os manifests, ela:
+
+1. roda os testes contra um MySQL temporário;
+2. publica a imagem em `ghcr.io/dariocampagnacoutinho/poc10`, com a tag do commit;
+3. cria os secrets no cluster e aplica os manifests, esperando o rollout terminar.
+
+Também dá para rodar manualmente em *Actions → deploy → Run workflow*.
+
+### Configuração (uma vez)
+
+1. **Secrets do GitHub:** em *Settings → Secrets and variables → Actions*, crie os secrets abaixo. Os valores do banco vêm do Terraform, rodando em `terraform/`.
+
+   | Secret | Valor |
+   |---|---|
+   | `DIGITALOCEAN_TOKEN` | Token de API com acesso de leitura ao Kubernetes |
+   | `MYSQL_HOST` | `terraform output -raw database_host` |
+   | `MYSQL_PASSWORD` | `terraform output -raw database_password` |
+   | `MYSQL_CA_CERT` | `terraform output -raw database_ca_certificate` |
+   | `JWT_SECRET` | `openssl rand -hex 32` |
+
+   Com o GitHub CLI logado, dá para enviar sem exibir os valores, por exemplo: `terraform output -raw database_password | gh secret set MYSQL_PASSWORD`.
+
+2. **Porta do banco:** confira se `terraform output database_port` é `25060`, o valor em `k8s/configmap.yaml`.
+
+3. **Imagem pública:** depois da primeira execução, o deploy falha com `ImagePullBackOff`, porque o pacote nasce privado no GitHub. Em *seu perfil → Packages → poc10 → Package settings → Change visibility*, deixe-o público e rode a pipeline de novo. O código já é público, então a imagem não expõe nada novo.
+
+Trocar um secret no GitHub só vale no cluster depois de rodar a pipeline de novo.
+
+### Acessar a API no cluster
+
+O Service é `ClusterIP`, para não criar um load balancer (US$ 12/mês). Acesse por um túnel:
+
+```bash
+kubectl -n poc10 port-forward svc/tasks-api 8080:80
+# em outro terminal: curl http://localhost:8080/health
+```
+
 ## Testes
 
 Os testes são de ponta a ponta: exigem a API no ar e gravam usuários e tarefas de teste no banco.
@@ -104,4 +143,7 @@ app/
   security.py    # senhas, JWT e usuário logado
   routers/       # rotas de users e tasks
 tests/           # testes de ponta a ponta
+k8s/             # manifests do Kubernetes
+terraform/       # infraestrutura na DigitalOcean
+.github/         # pipeline de deploy
 ```

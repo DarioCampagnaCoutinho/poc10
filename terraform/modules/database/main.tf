@@ -19,6 +19,10 @@ resource "digitalocean_database_user" "this" {
   name       = var.database_user
 }
 
+data "digitalocean_database_ca" "this" {
+  cluster_id = digitalocean_database_cluster.this.id
+}
+
 # Sem regras, o banco aceita conexões de qualquer IP.
 resource "digitalocean_database_firewall" "this" {
   cluster_id = digitalocean_database_cluster.this.id

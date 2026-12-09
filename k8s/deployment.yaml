@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tasks-api
+spec:
+  # Uma réplica: a aplicação cria as tabelas ao iniciar, e o nó tem 1 GB livre.
+  replicas: 1
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: tasks-api
+  template:
+    metadata:
+      labels:
+        app: tasks-api
+      annotations:
+        # A pipeline troca pelo hash dos secrets, para reiniciar o pod quando mudam.
+        poc10/secrets-hash: "none"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: tasks-api
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: tasks-api
+            - secretRef:
+                name: tasks-api
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              # O hash argon2 de cada login/cadastro usa cerca de 64 MiB.
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: mysql-ca
+              mountPath: /etc/mysql-ca
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: mysql-ca
+          secret:
+            secretName: tasks-api-mysql-ca
+        - name: tmp
+          emptyDir: {}
