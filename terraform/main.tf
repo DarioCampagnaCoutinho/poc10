@@ -17,6 +17,9 @@ module "kubernetes" {
   version_prefix = var.kubernetes_version_prefix
   node_size      = var.kubernetes_node_size
   node_count     = var.kubernetes_node_count
+
+  api_node_port     = 30080
+  api_allowed_cidrs = var.api_allowed_cidrs
 }
 
 module "database" {

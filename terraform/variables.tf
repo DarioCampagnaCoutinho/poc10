@@ -34,6 +34,17 @@ variable "kubernetes_node_count" {
   default     = 1
 }
 
+variable "api_allowed_cidrs" {
+  description = "IPs liberados para acessar a API pelo IP do nó (ex.: [\"203.0.113.10/32\"]); defina em terraform.tfvars"
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for c in var.api_allowed_cidrs : can(cidrhost(c, 0))])
+    error_message = "Use endereços em notação CIDR, como 203.0.113.10/32."
+  }
+}
+
 variable "mysql_version" {
   description = "Versão do MySQL aceita pela API da DigitalOcean"
   type        = string

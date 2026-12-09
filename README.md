@@ -112,12 +112,22 @@ Trocar um secret no GitHub só vale no cluster depois de rodar a pipeline de nov
 
 ### Acessar a API no cluster
 
-O Service é `ClusterIP`, para não criar um load balancer (US$ 12/mês). Acesse por um túnel:
+O Service é `NodePort`: a API responde na porta 30080 do IP público do nó, sem load balancer (US$ 12/mês). Um firewall criado pelo Terraform libera essa porta só para os IPs em `api_allowed_cidrs`. Defina-os em `terraform/terraform.tfvars`, que fica fora do Git:
+
+```hcl
+api_allowed_cidrs = ["SEU-IP/32"] # descubra com: curl https://api.ipify.org
+```
+
+Depois de rodar `plan` e `apply` em `terraform/`, descubra o IP do nó e acesse:
 
 ```bash
-kubectl -n poc10 port-forward svc/tasks-api 8080:80
-# em outro terminal: curl http://localhost:8080/health
+KUBECONFIG=~/.kube/poc10.yaml kubectl get nodes -o wide   # coluna EXTERNAL-IP
+curl http://EXTERNAL-IP:30080/health
 ```
+
+O IP do nó muda quando ele é recriado, por exemplo numa atualização do Kubernetes. Se a sua internet trocar de IP, atualize o `terraform.tfvars` e rode `plan` e `apply` de novo. A API responde só em HTTP, sem HTTPS.
+
+Sem nenhum IP liberado, ainda dá para acessar por túnel: `kubectl -n poc10 port-forward svc/tasks-api 8080:80`.
 
 ## Testes
 

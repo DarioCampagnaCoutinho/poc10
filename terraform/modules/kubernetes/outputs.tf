@@ -25,3 +25,10 @@ output "kubeconfig" {
 output "vpc_id" {
   value = digitalocean_kubernetes_cluster.this.vpc_uuid
 }
+
+output "api_firewall" {
+  value = [for f in digitalocean_firewall.api : {
+    tags  = f.tags
+    rules = [for r in f.inbound_rule : { port = r.port_range, sources = r.source_addresses }]
+  }]
+}

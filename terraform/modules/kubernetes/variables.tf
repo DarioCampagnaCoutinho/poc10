@@ -27,3 +27,13 @@ variable "vpc_id" {
   description = "ID da VPC"
   type        = string
 }
+
+variable "api_node_port" {
+  description = "Porta NodePort da API (a mesma de k8s/service.yaml)"
+  type        = number
+}
+
+variable "api_allowed_cidrs" {
+  description = "IPs liberados para acessar a API, em notação CIDR; vazio não libera ninguém"
+  type        = list(string)
+}

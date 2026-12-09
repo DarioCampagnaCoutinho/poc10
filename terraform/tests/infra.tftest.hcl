@@ -43,3 +43,38 @@ run "mesma_vpc" {
     error_message = "O cluster e o banco devem usar a VPC do projeto."
   }
 }
+
+run "api_fechada_sem_ips" {
+  variables {
+    api_allowed_cidrs = []
+  }
+
+  assert {
+    condition     = length(module.kubernetes.api_firewall) == 0
+    error_message = "Sem IPs informados, nenhuma porta da API deve ser liberada."
+  }
+}
+
+run "api_liberada_so_para_ips_informados" {
+  variables {
+    api_allowed_cidrs = ["203.0.113.10/32"]
+  }
+
+  assert {
+    condition = jsonencode(module.kubernetes.api_firewall) == jsonencode([{
+      tags  = ["k8s:${module.kubernetes.id}"]
+      rules = [{ port = "30080", sources = ["203.0.113.10/32"] }]
+    }])
+    error_message = "O firewall deve liberar só a porta 30080, só para os IPs informados, nos nós do cluster."
+  }
+}
+
+run "rejeita_ip_invalido" {
+  command = plan
+
+  variables {
+    api_allowed_cidrs = ["meu-ip"]
+  }
+
+  expect_failures = [var.api_allowed_cidrs]
+}

@@ -18,3 +18,18 @@ resource "digitalocean_kubernetes_cluster" "this" {
     node_count = var.node_count
   }
 }
+
+# Libera a porta NodePort da API nos nós, só para os IPs informados.
+resource "digitalocean_firewall" "api" {
+  count = length(var.api_allowed_cidrs) > 0 ? 1 : 0
+
+  name = "${var.name}-api"
+  # A DigitalOcean marca os nós do cluster com esta tag.
+  tags = ["k8s:${digitalocean_kubernetes_cluster.this.id}"]
+
+  inbound_rule {
+    protocol         = "tcp"
+    port_range       = tostring(var.api_node_port)
+    source_addresses = var.api_allowed_cidrs
+  }
+}
