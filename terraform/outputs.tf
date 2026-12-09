@@ -1,0 +1,30 @@
+output "kubernetes_cluster_name" {
+  value = module.kubernetes.name
+}
+
+output "kubeconfig" {
+  value     = module.kubernetes.kubeconfig
+  sensitive = true
+}
+
+output "database_host" {
+  description = "Host privado, acessível de dentro do cluster"
+  value       = module.database.private_host
+}
+
+output "database_port" {
+  value = module.database.port
+}
+
+output "database_name" {
+  value = module.database.database
+}
+
+output "database_user" {
+  value = module.database.user
+}
+
+output "database_password" {
+  value     = module.database.password
+  sensitive = true
+}
