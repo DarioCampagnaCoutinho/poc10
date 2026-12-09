@@ -32,3 +32,8 @@ variable "allowed_kubernetes_cluster_id" {
   description = "ID do único cluster Kubernetes autorizado a conectar"
   type        = string
 }
+
+variable "vpc_id" {
+  description = "ID da VPC"
+  type        = string
+}

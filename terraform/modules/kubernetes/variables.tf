@@ -22,3 +22,8 @@ variable "node_count" {
   description = "Quantidade de nós"
   type        = number
 }
+
+variable "vpc_id" {
+  description = "ID da VPC"
+  type        = string
+}

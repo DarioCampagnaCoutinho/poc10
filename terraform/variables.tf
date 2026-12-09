@@ -5,9 +5,15 @@ variable "project" {
 }
 
 variable "region" {
-  description = "Região do banco e do cluster"
+  description = "Região da VPC, do banco e do cluster"
   type        = string
   default     = "nyc3"
+}
+
+variable "vpc_ip_range" {
+  description = "Faixa de IPs da VPC; não pode se sobrepor a outras VPCs da conta"
+  type        = string
+  default     = "192.168.32.0/20"
 }
 
 variable "kubernetes_version_prefix" {

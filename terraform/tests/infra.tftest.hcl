@@ -36,3 +36,10 @@ run "banco_restrito_ao_cluster" {
     error_message = "Só o cluster Kubernetes pode acessar o banco."
   }
 }
+
+run "mesma_vpc" {
+  assert {
+    condition     = module.kubernetes.vpc_id == module.network.id && module.database.vpc_id == module.network.id
+    error_message = "O cluster e o banco devem usar a VPC do projeto."
+  }
+}

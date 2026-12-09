@@ -30,3 +30,7 @@ output "node_count" {
 output "firewall_rules" {
   value = [for r in digitalocean_database_firewall.this.rule : { type = r.type, value = r.value }]
 }
+
+output "vpc_id" {
+  value = digitalocean_database_cluster.this.private_network_uuid
+}

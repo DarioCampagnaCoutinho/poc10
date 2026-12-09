@@ -5,6 +5,8 @@ resource "digitalocean_database_cluster" "this" {
   size       = var.size
   region     = var.region
   node_count = 1
+
+  private_network_uuid = var.vpc_id
 }
 
 resource "digitalocean_database_db" "this" {

@@ -2,6 +2,7 @@
 
 | Recurso | Configuração | Custo aproximado |
 |---|---|---|
+| VPC | rede privada `192.168.32.0/20` do cluster e do banco | sem custo |
 | Kubernetes (DOKS) | 1 nó `s-1vcpu-2gb`, sem HA | US$ 12/mês |
 | MySQL gerenciado | 1 nó `db-s-1vcpu-1gb`, acessível só pelo cluster | US$ 15/mês |
 | Spaces (S3) | bucket privado e versionado, guarda o state | US$ 5/mês |
@@ -11,8 +12,8 @@ Total de cerca de **US$ 32/mês**, com preços consultados em dezembro de 2026. 
 ```
 terraform/
   bootstrap/     # cria o bucket do state (state local)
-  main.tf        # cria o cluster e o banco (state no bucket)
-  modules/       # storage, kubernetes e database
+  main.tf        # cria a VPC, o cluster e o banco (state no bucket)
+  modules/       # storage, network, kubernetes e database
   tests/         # testes com provider simulado
 ```
 
@@ -48,7 +49,7 @@ export AWS_SECRET_ACCESS_KEY="$SPACES_SECRET_ACCESS_KEY"
    terraform output -raw backend_config > ../backend.hcl
    ```
 
-2. Crie o cluster e o banco:
+2. Crie a VPC, o cluster e o banco:
 
    ```bash
    cd ..
