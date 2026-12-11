@@ -4,7 +4,7 @@ output "kubernetes_cluster_name" {
 
 output "api_url_hint" {
   description = "Como descobrir o endereço da API"
-  value       = "kubectl get nodes -o wide  # use o EXTERNAL-IP: http://EXTERNAL-IP:30080"
+  value       = "kubectl get nodes -o wide  # use o EXTERNAL-IP: http://EXTERNAL-IP/"
 }
 
 output "kubeconfig" {

@@ -63,9 +63,9 @@ run "api_liberada_so_para_ips_informados" {
   assert {
     condition = jsonencode(module.kubernetes.api_firewall) == jsonencode([{
       tags  = ["k8s:${module.kubernetes.id}"]
-      rules = [{ port = "30080", sources = ["203.0.113.10/32"] }]
+      rules = [{ port = "80", sources = ["203.0.113.10/32"] }]
     }])
-    error_message = "O firewall deve liberar só a porta 30080, só para os IPs informados, nos nós do cluster."
+    error_message = "O firewall deve liberar só a porta 80, só para os IPs informados, nos nós do cluster."
   }
 }
 

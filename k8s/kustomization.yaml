@@ -11,6 +11,7 @@ resources:
   - configmap.yaml
   - deployment.yaml
   - service.yaml
+  - ingress.yaml
 images:
   - name: tasks-api
     newName: ghcr.io/dariocampagnacoutinho/poc10

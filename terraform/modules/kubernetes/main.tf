@@ -19,7 +19,7 @@ resource "digitalocean_kubernetes_cluster" "this" {
   }
 }
 
-# Libera a porta NodePort da API nos nós, só para os IPs informados.
+# Libera a porta do Ingress Controller nos nós, só para os IPs informados.
 resource "digitalocean_firewall" "api" {
   count = length(var.api_allowed_cidrs) > 0 ? 1 : 0
 
@@ -29,7 +29,7 @@ resource "digitalocean_firewall" "api" {
 
   inbound_rule {
     protocol         = "tcp"
-    port_range       = tostring(var.api_node_port)
+    port_range       = tostring(var.api_port)
     source_addresses = var.api_allowed_cidrs
   }
 }

@@ -28,8 +28,8 @@ variable "vpc_id" {
   type        = string
 }
 
-variable "api_node_port" {
-  description = "Porta NodePort da API (a mesma de k8s/service.yaml)"
+variable "api_port" {
+  description = "Porta em que o Ingress Controller recebe a API nos nós"
   type        = number
 }
 

@@ -22,6 +22,8 @@ concurrency:
 env:
   CLUSTER_NAME: poc10-k8s
   NAMESPACE: poc10
+  # Chart do NGINX Ingress Controller (F5/NGINX), em oci://ghcr.io/nginx/charts/nginx-ingress
+  INGRESS_CHART_VERSION: 2.9.2
 
 jobs:
   test:
@@ -123,6 +125,13 @@ jobs:
           rm "$RUNNER_TEMP/ca.pem"
           HASH=$(printf '%s' "$MYSQL_HOST$MYSQL_PASSWORD$JWT_SECRET$MYSQL_CA_CERT" | sha256sum | cut -c1-16)
           echo "SECRETS_HASH=$HASH" >> "$GITHUB_ENV"
+      - name: Instala o NGINX Ingress Controller
+        run: |
+          helm upgrade --install nginx-ingress oci://ghcr.io/nginx/charts/nginx-ingress \
+            --version "$INGRESS_CHART_VERSION" \
+            --namespace nginx-ingress --create-namespace \
+            --skip-crds -f k8s/ingress-controller/values.yaml \
+            --wait --timeout 5m
       - name: Aplica os manifests
         env:
           IMAGE: ${{ needs.build.outputs.image }}
@@ -140,3 +149,5 @@ jobs:
           kubectl -n "$NAMESPACE" get pods -o wide || true
           kubectl -n "$NAMESPACE" describe deployment/tasks-api || true
           kubectl -n "$NAMESPACE" logs deployment/tasks-api --tail=100 || true
+          kubectl -n nginx-ingress get pods -o wide || true
+          kubectl -n nginx-ingress logs daemonset/nginx-ingress-controller --tail=50 || true
