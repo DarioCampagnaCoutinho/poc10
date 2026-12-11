@@ -2,6 +2,11 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: tasks-api
+  annotations:
+    # Sem host, o Ingress usa o servidor padrão, que também escuta HTTPS e, por padrão,
+    # redireciona HTTP para HTTPS. Sem certificado, o HTTPS recusa a conexão, então
+    # o redirecionamento deixaria a API inacessível.
+    nginx.org/ssl-redirect: "false"
 spec:
   # Classe criada pelo NGINX Ingress Controller (k8s/ingress-controller/values.yaml).
   ingressClassName: nginx
