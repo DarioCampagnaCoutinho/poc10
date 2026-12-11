@@ -18,6 +18,10 @@ controller:
     name: nginx
     create: true
 
+  # Aceita Ingress sem "host": sem isso, o controller rejeita o k8s/ingress.yaml
+  # ("spec.rules[0].host: Required value") e a API fica em 404 no IP do nó.
+  allowEmptyIngressHost: true
+
   # Só usamos o recurso Ingress padrão, sem os CRDs próprios (VirtualServer etc.).
   enableCustomResources: false
 
