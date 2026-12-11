@@ -18,7 +18,7 @@ module "kubernetes" {
   node_size      = var.kubernetes_node_size
   node_count     = var.kubernetes_node_count
 
-  api_node_port     = 30080
+  api_port          = 80 # porta do NGINX Ingress Controller no nó (hostNetwork)
   api_allowed_cidrs = var.api_allowed_cidrs
 }
 

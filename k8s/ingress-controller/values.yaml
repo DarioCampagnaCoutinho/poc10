@@ -1,0 +1,38 @@
+# Valores do Helm para o NGINX Ingress Controller da F5/NGINX (nginx/kubernetes-ingress),
+# instalado pela pipeline. Não é o ingress-nginx da comunidade, que foi aposentado.
+# Opções conferidas no chart 2.9.2.
+controller:
+  # Um pod por nó, usando a rede do próprio nó: responde na porta 80 do IP público,
+  # sem load balancer (US$ 12/mês). O firewall do Terraform libera a 80 só para os
+  # IPs em api_allowed_cidrs.
+  kind: daemonset
+  hostNetwork: true
+  # Com hostNetwork, este é o valor que mantém a resolução dos nomes do cluster.
+  dnsPolicy: ClusterFirstWithHostNet
+
+  # Sem Service: o padrão seria um LoadBalancer, cobrado à parte.
+  service:
+    create: false
+
+  ingressClass:
+    name: nginx
+    create: true
+
+  # Só usamos o recurso Ingress padrão, sem os CRDs próprios (VirtualServer etc.).
+  enableCustomResources: false
+
+  # Desliga a página de status, que abriria a porta 8080 no nó.
+  nginxStatus:
+    enable: false
+
+  # O nó tem cerca de 1 GB livre, dividido com a API.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+
+# Desliga as métricas, que abririam a porta 9113 no nó.
+prometheus:
+  create: false

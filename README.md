@@ -82,11 +82,11 @@ curl http://localhost:8010/tasks -H "Authorization: Bearer $TOKEN"
 
 ## Deploy no Kubernetes
 
-A infraestrutura fica em [`terraform/`](terraform/README.md). Os manifests ficam em `k8s/` (namespace, ConfigMap, Deployment e Service) e são aplicados pela pipeline [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). A cada push na `main` que muda a aplicação ou os manifests, ela:
+A infraestrutura fica em [`terraform/`](terraform/README.md). Os manifests ficam em `k8s/` (namespace, ConfigMap, Deployment, Service e Ingress) e são aplicados pela pipeline [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). A cada push na `main` que muda a aplicação ou os manifests, ela:
 
 1. roda os testes contra um MySQL temporário;
 2. publica a imagem em `ghcr.io/dariocampagnacoutinho/poc10`, com a tag do commit;
-3. cria os secrets no cluster e aplica os manifests, esperando o rollout terminar.
+3. cria os secrets no cluster, instala ou atualiza o NGINX Ingress Controller e aplica os manifests, esperando o rollout terminar.
 
 Também dá para rodar manualmente em *Actions → deploy → Run workflow*.
 
@@ -112,7 +112,7 @@ Trocar um secret no GitHub só vale no cluster depois de rodar a pipeline de nov
 
 ### Acessar a API no cluster
 
-O Service é `NodePort`: a API responde na porta 30080 do IP público do nó, sem load balancer (US$ 12/mês). Um firewall criado pelo Terraform libera essa porta só para os IPs em `api_allowed_cidrs`. Defina-os em `terraform/terraform.tfvars`, que fica fora do Git:
+A API é exposta por um Ingress (`k8s/ingress.yaml`), atendido pelo [NGINX Ingress Controller](https://github.com/nginx/kubernetes-ingress) da F5/NGINX. A pipeline instala o controller com Helm, usando os valores de `k8s/ingress-controller/values.yaml`. Ele roda na rede do próprio nó (`hostNetwork`) e responde na porta 80 do IP público, sem load balancer (US$ 12/mês) e sem domínio. Um firewall criado pelo Terraform libera a porta 80 só para os IPs em `api_allowed_cidrs`. Defina-os em `terraform/terraform.tfvars`, que fica fora do Git:
 
 ```hcl
 api_allowed_cidrs = ["SEU-IP/32"] # descubra com: curl https://api.ipify.org
@@ -122,10 +122,10 @@ Depois de rodar `plan` e `apply` em `terraform/`, descubra o IP do nó e acesse:
 
 ```bash
 KUBECONFIG=~/.kube/poc10.yaml kubectl get nodes -o wide   # coluna EXTERNAL-IP
-curl http://EXTERNAL-IP:30080/health
+curl http://EXTERNAL-IP/health
 ```
 
-O IP do nó muda quando ele é recriado, por exemplo numa atualização do Kubernetes. Se a sua internet trocar de IP, atualize o `terraform.tfvars` e rode `plan` e `apply` de novo. A API responde só em HTTP, sem HTTPS.
+A documentação interativa fica em `http://EXTERNAL-IP/docs`. O IP do nó muda quando ele é recriado, por exemplo numa atualização do Kubernetes. Se a sua internet trocar de IP, atualize o `terraform.tfvars` e rode `plan` e `apply` de novo. A API responde só em HTTP: HTTPS exige um domínio.
 
 Sem nenhum IP liberado, ainda dá para acessar por túnel: `kubectl -n poc10 port-forward svc/tasks-api 8080:80`.
 

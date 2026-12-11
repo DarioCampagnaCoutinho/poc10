@@ -3,13 +3,11 @@ kind: Service
 metadata:
   name: tasks-api
 spec:
-  # NodePort expõe a API no IP público do nó, sem load balancer (US$ 12/mês).
-  # O acesso de fora é liberado só para os IPs do firewall no Terraform.
-  type: NodePort
+  # Acessível só de dentro do cluster: de fora, o tráfego chega pelo Ingress.
+  type: ClusterIP
   selector:
     app: tasks-api
   ports:
     - name: http
       port: 80
       targetPort: http
-      nodePort: 30080
